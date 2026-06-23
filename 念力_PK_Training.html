@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f14">
+<title>念力 — PSYCHOKINESIS TRAINING SYSTEM</title>
+<style>
+:root{
+  --bg0:#0f0f14;
+  --bg1:#16161e;
+  --bg2:#1e1e2a;
+  --border:#2a2a3a;
+  --border2:#38384e;
+  --text1:#e8e8f0;
+  --text2:#9090a8;
+  --text3:#55556a;
+  --purple:#7F77DD;
+  --purple-dark:#534AB7;
+  --purple-deep:#3C3489;
+  --purple-light:#EEEDFE;
+  --green:#1D9E75;
+  --green-dark:#0F6E56;
+  --red:#E24B4A;
+  --red-dark:#A32D2D;
+  --amber:#BA7517;
+  --radius:12px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;background:var(--bg0);color:var(--text1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:hidden}
+#app{max-width:540px;margin:0 auto;padding:1.2rem 1rem 2rem}
+
+/* ── SCREENS ── */
+.screen{display:none}.screen.active{display:block}
+
+/* ── INTRO ── */
+.intro-wrap{position:relative;text-align:center;padding:3rem 1.5rem 2.5rem;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem}
+#intro-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro-content{position:relative;z-index:1}
+.game-logo{font-size:38px;font-weight:300;letter-spacing:14px;color:var(--text1);margin-bottom:6px;animation:logoPulse 3s ease-in-out infinite}
+.game-logo-sub{font-size:10px;letter-spacing:5px;color:var(--text3);margin-bottom:2rem}
+.intro-line{width:40px;height:1px;background:var(--border2);margin:0 auto 1.5rem}
+.tagline{font-size:13px;color:var(--text2);line-height:2.1;letter-spacing:.5px}
+.start-btn{display:inline-block;margin-top:2rem;padding:14px 44px;border:1px solid var(--purple-dark);border-radius:var(--radius-sm);font-size:12px;letter-spacing:4px;color:var(--purple-light);background:rgba(83,74,183,0.12);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.start-btn:hover{background:rgba(83,74,183,0.25)}
+.start-btn:active{transform:scale(0.96)}
+.warning{margin-top:1.5rem;font-size:11px;color:var(--text3);letter-spacing:.5px}
+
+/* ── HUD ── */
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.hud-cell{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px;text-align:center}
+.hud-label{font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:5px}
+.hud-val{font-size:20px;font-weight:500;transition:all .2s}
+.hud-val.purple{color:var(--purple)}
+.hud-val.teal{color:var(--green)}
+.hud-val.amber{color:var(--amber)}
+.hud-bump{animation:bump .25s ease-out}
+
+/* ── STAGE PANEL ── */
+.stage-panel{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;text-align:center;margin-bottom:10px;transition:border-color .4s}
+.stage-panel.lit{border-color:var(--purple)}
+.stage-num{font-size:9px;letter-spacing:4px;color:var(--text3);margin-bottom:5px}
+.stage-title{font-size:15px;font-weight:500;color:var(--text1);margin-bottom:5px}
+.stage-desc{font-size:12px;color:var(--text2);line-height:1.7}
+
+/* ── ARENA ── */
+.arena{position:relative;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;background:var(--bg2);transition:border-color .3s,box-shadow .3s}
+.arena.glow{border-color:var(--purple);box-shadow:0 0 0 2px rgba(127,119,221,.18),0 0 20px rgba(127,119,221,.08)}
+.arena-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;color:var(--text3);pointer-events:none}
+
+/* ── GAUGE ── */
+.gauge-wrap{margin-bottom:10px}
+.gauge-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:5px}
+.gauge-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.gauge-fill{height:100%;border-radius:4px;transition:width .15s,background .3s}
+
+/* ── ORB ── */
+.orb{position:absolute;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:rgba(255,255,255,.85);transition:transform .15s,box-shadow .2s}
+.orb:hover{transform:scale(1.1)!important}
+.orb:active{transform:scale(0.9)!important}
+.orb.pulse{animation:orbPulse 1.6s ease-in-out infinite}
+.orb.hit{animation:orbHit .35s forwards}
+.orb.miss{animation:orbMiss .35s forwards}
+
+/* ── BUTTONS ── */
+.focus-btn{display:block;width:100%;padding:14px;border:1px solid var(--purple-dark);border-radius:var(--radius-sm);font-size:12px;letter-spacing:3px;color:var(--purple-light);background:rgba(83,74,183,0.1);cursor:pointer;transition:all .15s;user-select:none;-webkit-user-select:none}
+.focus-btn:hover{background:rgba(83,74,183,0.22)}
+.focus-btn:active{transform:scale(0.97)}
+
+/* ── LOG ── */
+.log{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:11px;color:var(--text3);min-height:38px;margin-bottom:10px;font-family:'Courier New',monospace;transition:color .2s;letter-spacing:.3px}
+.log.success{color:var(--green)}.log.fail{color:var(--red)}
+
+/* ── RESULT OVERLAY ── */
+.result-overlay{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem;text-align:center;animation:fadeIn .4s ease-out}
+.result-icon{font-size:40px;margin-bottom:12px}
+.result-title{font-size:17px;font-weight:500;margin-bottom:8px;color:var(--text1)}
+.result-msg{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:1.2rem}
+.result-pts{font-size:18px;font-weight:500;color:var(--purple);margin-bottom:1.2rem}
+.next-btn{display:inline-block;padding:11px 30px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;letter-spacing:2px;color:var(--text1);background:var(--bg2);cursor:pointer;transition:background .15s}
+.next-btn:hover{background:var(--border)}
+
+/* ── FINAL RESULT ── */
+.rank-card{background:var(--bg1);border:1px solid var(--purple-dark);border-radius:var(--radius);padding:2.2rem 1.5rem;text-align:center;margin-bottom:10px;animation:fadeIn .5s ease-out}
+.rank-eyebrow{font-size:9px;letter-spacing:4px;color:var(--text3);margin-bottom:8px}
+.rank-name{font-size:22px;font-weight:400;color:var(--purple-light);letter-spacing:5px;margin-bottom:1.2rem}
+.rank-score{font-size:56px;font-weight:300;color:var(--text1);line-height:1}
+.rank-unit{font-size:11px;color:var(--text3);letter-spacing:3px;margin-top:6px}
+.stat-panel{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;margin-bottom:10px}
+.stat-eyebrow{font-size:9px;letter-spacing:3px;color:var(--text3);margin-bottom:12px}
+.stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.stat-row:last-child{border:none}
+.stat-l{color:var(--text2)}.stat-r{font-weight:500}
+.rank-comment{margin-top:12px;font-size:12px;color:var(--text2);line-height:1.8;border-top:1px solid var(--border);padding-top:12px}
+.retry-btn{display:block;width:100%;padding:13px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;letter-spacing:3px;color:var(--text1);background:var(--bg1);cursor:pointer;text-align:center;transition:background .15s}
+.retry-btn:hover{background:var(--bg2)}
+
+/* ── PARTICLES ── */
+.particle{position:absolute;border-radius:50%;pointer-events:none;animation:particleFly linear forwards}
+.ripple{position:absolute;border-radius:50%;border:1.5px solid var(--purple);pointer-events:none;animation:rippleOut .6s ease-out forwards}
+
+/* ── KEYFRAMES ── */
+@keyframes logoPulse{0%,100%{opacity:1;letter-spacing:14px}50%{opacity:.5;letter-spacing:16px}}
+@keyframes bump{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 0 0 rgba(127,119,221,0)}50%{box-shadow:0 0 0 12px rgba(127,119,221,.15)}}
+@keyframes orbHit{0%{transform:scale(1.35);opacity:1}100%{transform:scale(0.5);opacity:0}}
+@keyframes orbMiss{0%,100%{transform:scale(1)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes rippleOut{0%{width:0;height:0;opacity:.8;margin:0}100%{width:80px;height:80px;opacity:0;margin:-40px}}
+@keyframes particleFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@prefers-reduced-motion:not(prefers-reduced-motion){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-wrap">
+    <canvas id="intro-canvas"></canvas>
+    <div class="intro-content">
+      <div class="game-logo">念 力</div>
+      <div class="game-logo-sub">PSYCHOKINESIS TRAINING SYSTEM</div>
+      <div class="intro-line"></div>
+      <div class="tagline">
+        あなたの中に眠る念力を覚醒させよ。<br>
+        精神集中によって物体を動かし、<br>
+        超能力者としての真の力を解き放て。
+      </div>
+      <button class="start-btn" onclick="initGame()">— 訓練開始 —</button>
+      <div class="warning">※ このゲームは娯楽目的です。</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-cell"><div class="hud-label">PK POWER</div><div class="hud-val purple" id="hud-power">0</div></div>
+    <div class="hud-cell"><div class="hud-label">STAGE</div><div class="hud-val teal" id="hud-stage">1 / 6</div></div>
+    <div class="hud-cell"><div class="hud-label">SCORE</div><div class="hud-val amber" id="hud-score">0</div></div>
+  </div>
+  <div class="stage-panel" id="stage-panel">
+    <div class="stage-num" id="st-num"></div>
+    <div class="stage-title" id="st-title"></div>
+    <div class="stage-desc" id="st-desc"></div>
+  </div>
+  <div id="game-area"></div>
+  <div class="log" id="log">システム起動中...</div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="rank-card">
+    <div class="rank-eyebrow">念力レベル認定</div>
+    <div class="rank-name" id="final-rank"></div>
+    <div class="rank-score" id="final-score"></div>
+    <div class="rank-unit">PK POINTS</div>
+  </div>
+  <div class="stat-panel">
+    <div class="stat-eyebrow">TRAINING REPORT</div>
+    <div id="stat-rows"></div>
+    <div class="rank-comment" id="rank-comment"></div>
+  </div>
+  <button class="retry-btn" onclick="initGame()">— もう一度訓練する —</button>
+</div>
+
+</div><!-- #app -->
+
+<script>
+/* ══════════════════════════════
+   AUDIO ENGINE
+══════════════════════════════ */
+let AC=null;
+function getAC(){
+  if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,delay){
+  type=type||'sine';vol=vol||.15;delay=delay||0;
+  try{
+    const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime+delay);
+    g.gain.setValueAtTime(0,ac.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol,ac.currentTime+delay+.01);
+    g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+delay+dur);
+    o.start(ac.currentTime+delay);o.stop(ac.currentTime+delay+dur+.05);
+  }catch(e){}
+}
+function sfxClick(){tone(440,.08,'sine',.12);tone(660,.06,'sine',.08,.04);}
+function sfxHit(){tone(880,.15,'sine',.18);tone(1100,.1,'sine',.13,.06);}
+function sfxMiss(){tone(200,.25,'sawtooth',.1);tone(150,.2,'sawtooth',.08,.1);}
+function sfxCharge(p){tone(200+p*6,.04,'square',.05);}
+function sfxFlash(){tone(740,.12,'sine',.16);tone(920,.1,'sine',.1,.05);}
+function sfxSuccess(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));}
+function sfxFail(){[300,250,200].forEach((f,i)=>tone(f,.2,'sawtooth',.1,i*.1));}
+function sfxFinal(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.38,'sine',.18,i*.06));}
+function sfxPulse(p){tone(160+p*2,.04,'sine',.04);}
+
+/* ══════════════════════════════
+   PARTICLES
+══════════════════════════════ */
+function spawnParticles(container,x,y,color,n){
+  n=n||8;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const a=(i/n)*Math.PI*2,d=35+Math.random()*30;
+    p.style.cssText=`width:5px;height:5px;background:${color};left:${x-2.5}px;top:${y-2.5}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-duration:${.35+Math.random()*.3}s`;
+    container.appendChild(p);
+    setTimeout(()=>p.remove(),750);
+  }
+}
+function spawnRipple(container,x,y){
+  const r=document.createElement('div');
+  r.className='ripple';r.style.cssText=`left:${x}px;top:${y}px`;
+  container.appendChild(r);setTimeout(()=>r.remove(),700);
+}
+
+/* ══════════════════════════════
+   INTRO CANVAS
+══════════════════════════════ */
+(function(){
+  const cv=document.getElementById('intro-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const dots=[];
+  function resize(){cv.width=cv.offsetWidth||320;cv.height=cv.offsetHeight||300;}
+  resize();
+  window.addEventListener('resize',resize);
+  for(let i=0;i<24;i++)dots.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:.8+Math.random()*1.8,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,a:Math.random()*Math.PI*2});
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    dots.forEach(d=>{
+      d.x+=d.vx;d.y+=d.vy;d.a+=.018;
+      if(d.x<0||d.x>cv.width)d.vx*=-1;
+      if(d.y<0||d.y>cv.height)d.vy*=-1;
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(127,119,221,${.08+.12*Math.sin(d.a)})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════
+   GAME CORE
+══════════════════════════════ */
+const STAGES=[
+  {id:'hold',title:'精神集中',num:'STAGE 01',desc:'念力の基礎。精神を集中させてエネルギーを高めよ。ボタンを長押しして蓄積する。',type:'hold',target:80,instr:'「念を送る」を長押しして精神エネルギーを80%以上まで蓄えよ'},
+  {id:'lev',title:'浮遊制御',num:'STAGE 02',desc:'球体に念を送り、指定の高さまで浮かせよ。クリックで念波を放つ。',type:'levitate',target:3,instr:'オーブを3回クリックして念力で引き上げよ'},
+  {id:'rhy',title:'波動同調',num:'STAGE 03',desc:'念力の波動はリズムに宿る。光が点滅するタイミングで念を放て。',type:'rhythm',rounds:5,instr:'光が光った瞬間にクリックせよ（5回）'},
+  {id:'sort',title:'念力選別',num:'STAGE 04',desc:'複数の物体から特定のものだけに念を集中させる高度な技。',type:'sort',instr:'指定された色のオーブだけをすべてクリックせよ'},
+  {id:'charge',title:'極限収束',num:'STAGE 05',desc:'すべての念力を一点に収束させる最高難度の技。ゲージがMAXに達した瞬間だけに放て。',type:'charge',instr:'ゲージが満タン（90〜100%）の瞬間にクリックせよ'},
+  {id:'final',title:'念力解放',num:'FINAL STAGE',desc:'訓練の集大成。念力の波を連続で放ち、すべての障壁を打ち砕け。',type:'barrage',target:8,instr:'8秒以内にオーブを8回クリックせよ'},
+];
+
+let G={stage:0,score:0,pk:0,log:[]};
+let stageTimer=null,animFrame=null;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function setLog(msg,cls){const el=document.getElementById('log');if(el){el.textContent='> '+msg;el.className='log'+(cls?' '+cls:'');}}
+function updateHUD(){
+  document.getElementById('hud-power').textContent=Math.round(G.pk);
+  document.getElementById('hud-stage').textContent=(G.stage+1)+' / '+STAGES.length;
+  document.getElementById('hud-score').textContent=G.score;
+}
+function bumpEl(id){const e=document.getElementById(id);if(!e)return;e.classList.remove('hud-bump');void e.offsetWidth;e.classList.add('hud-bump');}
+
+function initGame(){
+  G={stage:0,score:0,pk:0,log:[]};
+  show('screen-game');loadStage();
+}
+function loadStage(){
+  const s=STAGES[G.stage];
+  document.getElementById('st-num').textContent=s.num;
+  document.getElementById('st-title').textContent=s.title;
+  document.getElementById('st-desc').textContent=s.desc;
+  const sp=document.getElementById('stage-panel');
+  sp.classList.remove('lit');void sp.offsetWidth;sp.classList.add('lit');
+  setLog(s.instr);updateHUD();
+  buildStage(s);
+  tone(200,.35,'sine',.08);tone(310,.25,'sine',.06,.2);
+}
+
+function endStage(pts,ok){
+  G.log.push({s:G.stage,pts,ok});G.score+=pts;
+  if(ok){G.pk=Math.min(100,G.pk+15);sfxSuccess();}else sfxFail();
+  clearTimeout(stageTimer);cancelAnimationFrame(animFrame);
+  bumpEl('hud-score');updateHUD();
+  const area=document.getElementById('game-area');
+  area.innerHTML=`
+    <div class="result-overlay">
+      <div class="result-icon">${ok?'◎':'△'}</div>
+      <div class="result-title">${ok?'念力解放成功':'念力不完全'}</div>
+      <div class="result-msg">${ok?'見事な集中力。精神エネルギーが高まっている。':'惜しい。もう少しで念力が解放されるはずだ。'}</div>
+      <div class="result-pts">+${pts} PK POINTS</div>
+      <button class="next-btn" onclick="nextStage()">${G.stage<STAGES.length-1?'次の訓練へ →':'結果を見る →'}</button>
+    </div>`;
+}
+function nextStage(){G.stage++;if(G.stage>=STAGES.length)showResult();else loadStage();}
+function buildStage(s){
+  const area=document.getElementById('game-area');area.innerHTML='';
+  clearTimeout(stageTimer);cancelAnimationFrame(animFrame);
+  const m={hold:bHold,levitate:bLev,rhythm:bRhythm,sort:bSort,charge:bCharge,barrage:bBarrage};
+  (m[s.type]||bHold)(area,s);
+}
+
+/* ── STAGE 1: HOLD ── */
+function bHold(area,s){
+  let held=false,power=0,iv=null;
+  area.innerHTML=`
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>精神エネルギー</span><span id="g-v">0%</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="g-f" style="width:0%"></div></div>
+    </div>
+    <div class="arena" id="h-arena" style="height:100px;margin-bottom:10px">
+      <div id="h-ring" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;border:1px solid var(--border2);transition:all .2s"></div>
+      <div class="arena-hint" id="h-msg">ボタンを長押しせよ</div>
+    </div>
+    <button class="focus-btn" id="h-btn">— 念を送る —</button>`;
+  const btn=document.getElementById('h-btn'),fill=document.getElementById('g-f'),val=document.getElementById('g-v'),msg=document.getElementById('h-msg'),ring=document.getElementById('h-ring'),arena=document.getElementById('h-arena');
+  function go(){
+    held=true;arena.classList.add('glow');
+    iv=setInterval(()=>{
+      if(!held)return;power=Math.min(100,power+2.5);
+      const p=Math.round(power);fill.style.width=p+'%';val.textContent=p+'%';
+      fill.style.background=power<40?'var(--purple-dark)':power<80?'var(--purple)':'var(--green)';
+      ring.style.width=(50+power*.7)+'px';ring.style.height=(50+power*.7)+'px';
+      ring.style.borderColor=power>=80?'var(--green)':'var(--purple)';ring.style.opacity=.2+power/120;
+      msg.textContent=power<40?'集中せよ...':power<70?'エネルギーが高まっている...':'限界突破寸前...';
+      sfxPulse(power);
+      if(power>=100){stop();release();}
+    },80);
+  }
+  function stop(){held=false;clearInterval(iv);arena.classList.remove('glow');}
+  function release(){const ok=power>=s.target;if(ok)spawnParticles(arena,arena.offsetWidth/2,50,'#1D9E75',12);endStage(ok?Math.round(power*1.2):Math.round(power*.5),ok);}
+  btn.addEventListener('mousedown',go);btn.addEventListener('touchstart',e=>{e.preventDefault();go();});
+  btn.addEventListener('mouseup',()=>{stop();release();});btn.addEventListener('mouseleave',()=>{if(held){stop();release();}});
+  btn.addEventListener('touchend',()=>{stop();release();});
+  stageTimer=setTimeout(()=>{if(held)stop();release();},12000);
+}
+
+/* ── STAGE 2: LEVITATE ── */
+function bLev(area,s){
+  let clicks=0;
+  area.innerHTML=`
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>浮上レベル</span><span id="lv-v">0 / ${s.target}</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="lv-f" style="width:0%;background:var(--purple)"></div></div>
+    </div>
+    <div class="arena" style="height:195px" id="lv-arena"><div class="arena-hint">オーブをクリックして引き上げよ</div></div>`;
+  const ar=document.getElementById('lv-arena'),orb=document.createElement('div');
+  orb.className='orb pulse';
+  orb.style.cssText=`width:64px;height:64px;background:var(--purple);bottom:18px;left:calc(50% - 32px);border:1px solid var(--purple-deep);transition:bottom .5s cubic-bezier(.22,.68,0,1.2),background .3s`;
+  orb.textContent='念';ar.appendChild(orb);
+  orb.addEventListener('click',()=>{
+    if(clicks>=s.target)return;clicks++;sfxHit();
+    const pct=Math.round((clicks/s.target)*100);
+    document.getElementById('lv-f').style.width=pct+'%';document.getElementById('lv-v').textContent=clicks+' / '+s.target;
+    spawnParticles(ar,ar.offsetWidth/2,ar.offsetHeight-clicks*(140/s.target)-18,'var(--purple)',8);
+    spawnRipple(ar,ar.offsetWidth/2,ar.offsetHeight-clicks*(140/s.target)-18);
+    orb.style.bottom=(18+clicks*(130/s.target))+'px';
+    orb.style.background=['var(--purple)','var(--purple-dark)','var(--purple-deep)'][Math.min(clicks-1,2)];
+    setLog('念波放出 '+clicks+'回目 — エネルギー上昇中...','success');
+    ar.classList.add('glow');setTimeout(()=>ar.classList.remove('glow'),300);
+    if(clicks>=s.target){orb.style.background='var(--green)';setTimeout(()=>endStage(180,true),700);}
+  });
+  stageTimer=setTimeout(()=>{if(clicks<s.target)endStage(Math.round((clicks/s.target)*100),false);},12000);
+}
+
+/* ── STAGE 3: RHYTHM ── */
+function bRhythm(area,s){
+  let round=0,hits=0,canClick=false,done=false;
+  area.innerHTML=`
+    <div class="arena" style="height:210px" id="rh-arena">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);text-align:center">
+        <div id="rh-orb" class="orb" style="width:88px;height:88px;background:var(--border);border:1px solid var(--border2);color:var(--text3);position:relative;left:0;top:0;cursor:pointer;font-size:11px">待機</div>
+        <p style="margin-top:14px;font-size:11px;color:var(--text3)">光った瞬間にクリック — <span id="rh-c">0 / ${s.rounds}</span></p>
+      </div>
+    </div>`;
+  const orb=document.getElementById('rh-orb'),ar=document.getElementById('rh-arena');
+  orb.addEventListener('click',()=>{
+    if(canClick){
+      hits++;canClick=false;sfxHit();
+      orb.style.background='var(--green)';orb.textContent='念';
+      spawnParticles(ar,ar.offsetWidth/2,ar.offsetHeight/2,'var(--green)',10);
+      document.getElementById('rh-c').textContent=hits+' / '+s.rounds;
+      setLog('完璧なタイミング！念波同調成功','success');
+      if(hits>=s.rounds){done=true;setTimeout(()=>endStage(200,true),600);}
+    }else{
+      sfxMiss();orb.classList.add('miss');
+      orb.style.background='var(--red)';orb.textContent='外れ';
+      setTimeout(()=>{orb.classList.remove('miss');orb.style.background='var(--border)';orb.textContent='待機';},380);
+      setLog('タイミングがズレている...','fail');
+    }
+  });
+  function flash(){
+    if(done||round>=s.rounds+2){if(!done&&hits<s.rounds)endStage(Math.round((hits/s.rounds)*150),hits>=Math.ceil(s.rounds*.6));return;}
+    round++;canClick=false;orb.style.background='var(--border)';orb.textContent='待機';orb.style.color='var(--text3)';
+    stageTimer=setTimeout(()=>{
+      if(done)return;canClick=true;
+      orb.style.background='var(--purple)';orb.style.color='rgba(255,255,255,.9)';orb.textContent='今！';
+      sfxFlash();ar.classList.add('glow');
+      spawnParticles(ar,ar.offsetWidth/2,ar.offsetHeight/2,'var(--purple)',5);
+      setTimeout(()=>{if(!done){canClick=false;orb.style.background='var(--border)';orb.textContent='待機';orb.style.color='var(--text3)';ar.classList.remove('glow');setTimeout(flash,750);}},650);
+    },1100+Math.random()*1500);
+  }
+  setTimeout(flash,900);
+}
+
+/* ── STAGE 4: SORT ── */
+function bSort(area,s){
+  const cols=['#7F77DD','#1D9E75','#D85A30','#185FA5'],names=['紫','緑','橙','青'];
+  const target=Math.floor(Math.random()*4),total=8;
+  let correct=0,remaining;
+  const arr=[];
+  for(let i=0;i<3;i++)arr.push(target);
+  while(arr.length<total){const c=Math.floor(Math.random()*4);arr.push(c);}
+  arr.sort(()=>Math.random()-.5);
+  remaining=arr.filter(c=>c===target).length;
+  area.innerHTML=`
+    <div style="background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px;text-align:center;font-size:12px;color:var(--text2)">
+      <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${cols[target]};vertical-align:middle;margin-right:6px"></span>
+      <strong style="color:var(--text1)">${names[target]}のオーブ</strong>を選べ（残り<span id="rem">${remaining}</span>個）
+    </div>
+    <div class="arena" style="height:200px;position:relative" id="so-arena"></div>`;
+  const ar=document.getElementById('so-arena');
+  arr.forEach((c,i)=>{
+    const orb=document.createElement('div');orb.className='orb';
+    const col=Math.floor(i/4),row=i%4;
+    orb.style.cssText=`width:52px;height:52px;background:${cols[c]};left:${18+row*125+(Math.random()*12-6)}px;top:${22+col*88+(Math.random()*12-6)}px;border:1px solid rgba(0,0,0,.2)`;
+    orb.dataset.c=c;
+    orb.addEventListener('click',()=>{
+      if(orb.dataset.done)return;orb.dataset.done='1';
+      if(parseInt(orb.dataset.c)===target){
+        correct++;remaining--;sfxHit();
+        orb.classList.add('hit');spawnParticles(ar,orb.offsetLeft+26,orb.offsetTop+26,cols[target],8);
+        document.getElementById('rem').textContent=remaining;
+        setLog('正確な念の照準！ '+correct+'個撃破','success');
+        if(remaining<=0)setTimeout(()=>endStage(190,true),600);
+      }else{
+        sfxMiss();orb.classList.add('miss');
+        setTimeout(()=>{orb.style.background='rgba(226,75,74,.35)';},300);
+        setLog('念力散漫...誤ったオーブに当たった','fail');
+      }
+    });
+    ar.appendChild(orb);
+  });
+  stageTimer=setTimeout(()=>endStage(Math.round((correct/(correct+.01))*150),remaining<=0),14000);
+}
+
+/* ── STAGE 5: CHARGE ── */
+function bCharge(area,s){
+  let val=0,dir=1,speed=1.05,fired=false;
+  area.innerHTML=`
+    <div class="arena" style="height:145px;margin-bottom:10px" id="ch-arena">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+        <div id="ch-n" style="font-size:44px;font-weight:300;color:var(--text1);transition:color .15s">0</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:5px;letter-spacing:1px">90〜100%で念を放て</div>
+      </div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-track" style="height:10px"><div class="gauge-fill" id="ch-f" style="width:0%;transition:width .1s,background .15s"></div></div>
+    </div>
+    <button class="focus-btn" id="ch-btn" style="margin-top:10px">— 念力解放 —</button>`;
+  const ar=document.getElementById('ch-arena');
+  function tick(){
+    val+=dir*speed;if(val>=100){val=100;dir=-1;}else if(val<=0){val=0;dir=1;speed=Math.min(speed+.12,3.2);}
+    const v=Math.round(val),fill=document.getElementById('ch-f'),num=document.getElementById('ch-n');
+    if(fill){fill.style.width=val+'%';fill.style.background=val>=90?'var(--green)':val>=60?'var(--purple)':'var(--purple-dark)';}
+    if(num){num.textContent=v;num.style.color=val>=90?'var(--green)':val>=60?'var(--purple)':'var(--text1)';}
+    if(val>=88)sfxCharge(val);
+    if(val>=90)ar.classList.add('glow');else ar.classList.remove('glow');
+    if(!fired)animFrame=requestAnimationFrame(tick);
+  }
+  animFrame=requestAnimationFrame(tick);
+  document.getElementById('ch-btn').addEventListener('click',()=>{
+    if(fired)return;fired=true;cancelAnimationFrame(animFrame);
+    const v=Math.round(val),ok=v>=90;
+    if(ok)spawnParticles(ar,ar.offsetWidth/2,72,'var(--green)',14);
+    setLog(ok?'完璧！念力が最大収束に達した！':'収束不十分... 力の制御を学べ',ok?'success':'fail');
+    setTimeout(()=>endStage(ok?220:Math.round(v*1.5),ok),400);
+  });
+}
+
+/* ── STAGE 6: BARRAGE ── */
+function bBarrage(area,s){
+  let clicks=0,done=false;const end=Date.now()+8000;
+  area.innerHTML=`
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>念波連射</span><span id="br-c">0 / ${s.target}</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="br-f" style="width:0%;background:var(--purple)"></div></div>
+    </div>
+    <div class="arena" style="height:150px;margin-bottom:10px" id="br-arena">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+        <div id="br-t" style="font-size:34px;font-weight:300;color:var(--text1)">8.0</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:5px">${s.target}回クリックせよ</div>
+      </div>
+    </div>
+    <button class="focus-btn" id="br-btn">— 念爆発 —</button>`;
+  const ar=document.getElementById('br-arena');
+  function tick(){
+    const left=Math.max(0,(end-Date.now())/1000),el=document.getElementById('br-t');
+    if(el){el.textContent=left.toFixed(1);el.style.color=left<3?'var(--red)':left<5?'var(--amber)':'var(--text1)';}
+    if(left<=0&&!done){done=true;endStage(Math.round((clicks/s.target)*200),false);return;}
+    if(!done)animFrame=requestAnimationFrame(tick);
+  }
+  animFrame=requestAnimationFrame(tick);
+  document.getElementById('br-btn').addEventListener('click',()=>{
+    if(done)return;clicks++;sfxClick();
+    const pct=Math.round((clicks/s.target)*100),fill=document.getElementById('br-f'),cnt=document.getElementById('br-c');
+    if(fill){fill.style.width=pct+'%';fill.style.background=clicks>=s.target?'var(--green)':'var(--purple)';}
+    if(cnt)cnt.textContent=clicks+' / '+s.target;
+    spawnParticles(ar,ar.offsetWidth/2,ar.offsetHeight/2,'var(--purple)',6);
+    ar.classList.add('glow');setTimeout(()=>ar.classList.remove('glow'),180);
+    setLog('念爆 '+clicks+'発目 — 波動拡散中','success');
+    if(clicks>=s.target){done=true;cancelAnimationFrame(animFrame);sfxFinal();setTimeout(()=>endStage(220,true),700);}
+  });
+}
+
+/* ── FINAL RESULT ── */
+function showResult(){
+  show('screen-result');
+  const total=G.score,succ=G.log.filter(r=>r.ok).length;
+  const ranks=[
+    [700,'OMEGA ESPER','念力の頂点に立つ存在。あなたの力は人智を超えている。'],
+    [550,'ALPHA ESPER','稀代の超能力者。念力の制御は完璧に近い。'],
+    [380,'ESPER CLASS A','確かな念力の持ち主。さらなる訓練で覚醒できる。'],
+    [220,'ESPER CLASS B','念力の片鱗を持つ。継続的な訓練が必要だ。'],
+    [0,'LATENT ESPER','念力はまだ眠っている。訓練を重ねれば覚醒するだろう。'],
+  ];
+  const rank=ranks.find(([t])=>total>=t);
+  document.getElementById('final-rank').textContent=rank[1];
+  document.getElementById('final-score').textContent=total;
+  sfxFinal();
+  let rows='';
+  STAGES.forEach((s,i)=>{
+    const r=G.log[i]||{pts:0,ok:false};
+    rows+=`<div class="stat-row"><span class="stat-l">${s.title}</span><span class="stat-r" style="color:${r.ok?'var(--green)':'var(--red)'}">${r.ok?'◎':'△'} ${r.pts} pts</span></div>`;
+  });
+  rows+=`<div class="stat-row"><span class="stat-l">成功ステージ数</span><span class="stat-r">${succ} / ${STAGES.length}</span></div>`;
+  rows+=`<div class="stat-row"><span class="stat-l">PK パワー</span><span class="stat-r">${Math.round(G.pk)}%</span></div>`;
+  document.getElementById('stat-rows').innerHTML=rows;
+  document.getElementById('rank-comment').textContent=rank[2];
+}
+</script>
+</body>
+</html>
